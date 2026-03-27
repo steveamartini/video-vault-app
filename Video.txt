@@ -1,0 +1,81 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+
+// Helper to extract YouTube thumbnail
+const getThumbnail = (url) => {
+  try {
+    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+      const idMatch = url.match(/(v=|youtu.be\/)([^&]+)/);
+      const videoId = idMatch ? idMatch[2] : null;
+      return videoId
+        ? `https://img.youtube.com/vi/${videoId}/0.jpg`
+        : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+export default function VideoVaultApp() {
+  const [videos, setVideos] = useState([]);
+  const [link, setLink] = useState("");
+  const [category, setCategory] = useState("Workout");
+  const [description, setDescription] = useState("");
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [search, setSearch] = useState("");
+  const [filterCategory, setFilterCategory] = useState("All");
+
+  // Load from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem("videos");
+    if (saved) setVideos(JSON.parse(saved));
+  }, []);
+
+  // Save to localStorage
+  useEffect(() => {
+    localStorage.setItem("videos", JSON.stringify(videos));
+  }, [videos]);
+
+  const addVideo = () => {
+    if (!link) return;
+    setVideos([
+      ...videos,
+      {
+        id: Date.now(),
+        link,
+        category,
+        description,
+        date: selectedDate,
+        favorite: false,
+        thumbnail: getThumbnail(link),
+      },
+    ]);
+    setLink("");
+    setDescription("");
+  };
+
+  const toggleFavorite = (id) => {
+    setVideos(
+      videos.map((v) =>
+        v.id === id ? { ...v, favorite: !v.favorite } : v
+      )
+    );
+  };
+
+  const filteredVideos = videos.filter((video) => {
+    const matchesSearch =
+      video.link.toLowerCase().includes(search.toLowerCase()) ||
+      video.description.toLowerCase().includes(search.toLowerCase());
+
+    const matchesCategory =
+      filterCategory === "All" || video.category === filterCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const videosForSelectedDate = filteredVideos.filter(
+}
